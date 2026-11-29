@@ -1,4 +1,4 @@
-import { AlignCenter, AlignLeft, ChevronDown, Columns2, Hash, Palette, QrCode, Rows2, Smile, Tag, Type } from 'lucide-react';
+import { AlignCenter, AlignLeft, ChevronDown, Columns2, Hash, MapPin, Palette, QrCode, Rows2, Smile, Tag, Type } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -89,6 +89,7 @@ export function LabelOptionsCard({ labelOptions, onUpdateOption, copies, onUpdat
               <span className="text-[12px] text-[var(--text-secondary)] font-medium block mb-1">Visible Elements</span>
               {([
                 { key: 'showQrCode' as const, label: 'QR Code', icon: QrCode },
+                { key: 'showBinArea' as const, label: `${t.Bin} Area`, icon: MapPin },
                 { key: 'showBinName' as const, label: `${t.Bin} Name`, icon: Type },
                 { key: 'showIcon' as const, label: `${t.Bin} Icon`, icon: Smile },
                 { key: 'showBinCode' as const, label: `${t.Bin} Code`, icon: Hash },

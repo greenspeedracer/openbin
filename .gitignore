@@ -9,6 +9,8 @@ server/uploads/
 *.log
 .env
 .env.*
+*.env
+*.env.*
 !.env.example
 docker-compose.cloud.yml
 .mcp.json

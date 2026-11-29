@@ -134,6 +134,7 @@ export async function generateLabelPDF(params: GenerateLabelPDFParams): Promise<
         hasIcon: !!bin.icon,
         labelDirection: labelOptions.labelDirection,
         showQrCode: labelOptions.showQrCode,
+        showBinArea: labelOptions.showBinArea && !!bin.area_name,
         showBinName: labelOptions.showBinName,
         showIcon: labelOptions.showIcon,
         showBinCode: labelOptions.showBinCode,
@@ -192,6 +193,11 @@ function measureTextBlockWidth(doc: JsPDF, p: DrawLabelParams, layout: LabelLayo
   if (p.labelOptions.showBinCode && p.bin.short_code && !codeUnderQr) {
     const cellWidthIn = (layout.codeFontSizePt * 0.8) / 72;
     maxW = Math.max(maxW, p.bin.short_code.length * cellWidthIn);
+  }
+  if (p.labelOptions.showBinArea && p.bin.area_name) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(layout.nameFontSizePt);
+    maxW = Math.max(maxW, doc.getTextWidth(p.bin.area_name));
   }
   if (p.labelOptions.showBinName) {
     doc.setFont('helvetica', 'bold');
@@ -305,8 +311,9 @@ function drawTextColumn(
   startY?: number,
   codeDrawnUnderQr = false,
 ) {
-  const elements: { type: 'code' | 'name'; height: number }[] = [];
+  const elements: { type: 'code' | 'area' | 'name'; height: number }[] = [];
   if (p.labelOptions.showBinCode && p.bin.short_code && !codeDrawnUnderQr) elements.push({ type: 'code', height: layout.codeFontSizePt / 72 });
+  if (p.labelOptions.showBinArea && p.bin.area_name) elements.push({ type: 'area', height: layout.nameFontSizePt / 72 });
   if (p.labelOptions.showBinName) elements.push({ type: 'name', height: layout.nameFontSizePt / 72 });
 
   const lineGap = 1 / 72;
@@ -340,6 +347,12 @@ function drawTextColumn(
         doc.text(code[i], startX + i * cellWidthIn, baselineY, { align: 'center' });
       }
       curY += layout.codeFontSizePt / 72 + lineGap;
+    } else if (el.type === 'area') {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(layout.nameFontSizePt);
+      const area = truncateToWidth(doc, p.bin.area_name, textW);
+      doc.text(area, anchorX, curY + layout.nameFontSizePt / 72 * 0.8, { align });
+      curY += layout.nameFontSizePt / 72 + lineGap;
     } else if (el.type === 'name') {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(layout.nameFontSizePt);

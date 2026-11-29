@@ -14,6 +14,7 @@ interface LabelSheetProps {
   showColorSwatch?: boolean;
   iconSize?: string;
   showQrCode?: boolean;
+  showBinArea?: boolean;
   showBinName?: boolean;
   showIcon?: boolean;
   showBinCode?: boolean;
@@ -21,7 +22,7 @@ interface LabelSheetProps {
   qrStyle?: QrStyleOptions;
 }
 
-export function LabelSheet({ bins, format, labelDirection, showColorSwatch, iconSize, showQrCode, showBinName, showIcon, showBinCode, textAlign, qrStyle }: LabelSheetProps) {
+export function LabelSheet({ bins, format, labelDirection, showColorSwatch, iconSize, showQrCode, showBinArea, showBinName, showIcon, showBinCode, textAlign, qrStyle }: LabelSheetProps) {
   const labelFormat = format ?? getLabelFormat(DEFAULT_LABEL_FORMAT);
   const qrPixelSize = Math.round(parseFloat(labelFormat.qrSize) * 150);
   const [qrMap, setQrMap] = useState<Map<string, string>>(new Map());
@@ -123,6 +124,7 @@ export function LabelSheet({ bins, format, labelDirection, showColorSwatch, icon
                   showColorSwatch={showColorSwatch}
                   iconSize={iconSize}
                   showQrCode={showQrCode}
+                  showBinArea={showBinArea}
                   showBinName={showBinName}
                   showIcon={showIcon}
                   showBinCode={showBinCode}

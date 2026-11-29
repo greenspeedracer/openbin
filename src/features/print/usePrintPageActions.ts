@@ -213,6 +213,7 @@ export function usePrintPageActions() {
     showColorSwatch: labelOptions.showColorSwatch,
     iconSize,
     showQrCode: labelOptions.showQrCode,
+    showBinArea: labelOptions.showBinArea,
     showBinName: labelOptions.showBinName,
     showIcon: labelOptions.showIcon,
     showBinCode: labelOptions.showBinCode,

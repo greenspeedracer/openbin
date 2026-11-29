@@ -46,6 +46,7 @@ export interface LabelOptions {
   textAlign: 'left' | 'center';
   labelDirection?: LabelDirection;
   showQrCode: boolean;
+  showBinArea: boolean;
   showBinName: boolean;
   showIcon: boolean;
   showBinCode: boolean;
@@ -127,6 +128,7 @@ export const DEFAULT_LABEL_OPTIONS: LabelOptions = {
   textAlign: 'center',
   labelDirection: 'auto',
   showQrCode: true,
+  showBinArea: true,
   showBinName: true,
   showIcon: true,
   showBinCode: true,
@@ -153,6 +155,7 @@ export function mergeLoadedSettings(data: Partial<PrintSettings>): PrintSettings
   return {
     ...DEFAULT_PRINT_SETTINGS,
     ...data,
+    labelOptions: { ...DEFAULT_LABEL_OPTIONS, ...(data.labelOptions ?? {}) },
     itemListOptions: { ...DEFAULT_ITEM_LIST_OPTIONS, ...(data.itemListOptions ?? {}) },
     nameCardOptions: { ...DEFAULT_NAME_CARD_OPTIONS, ...(data.nameCardOptions ?? {}) },
   };

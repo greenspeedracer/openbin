@@ -30,6 +30,7 @@ export interface LabelLayoutInput {
   labelDirection?: LabelDirection;
   /** Label visibility options */
   showQrCode: boolean;
+  showBinArea?: boolean;
   showBinName: boolean;
   showIcon: boolean;
   showBinCode: boolean;
@@ -72,6 +73,7 @@ export interface LabelLayoutResult {
 export function computeLabelLayout(input: LabelLayoutInput): LabelLayoutResult {
   const { format, hasQrData, hasColor, hasCode, hasIcon, labelDirection } = input;
   const { showQrCode, showBinName, showBinCode, showColorSwatch, showIcon } = input;
+  const nameLines = (showBinName ? 1 : 0) + (input.showBinArea ? 1 : 0);
 
   const isPortrait = isVerticalLayout(format, labelDirection);
   const qrAvailable = showQrCode && hasQrData;
@@ -113,21 +115,21 @@ export function computeLabelLayout(input: LabelLayoutInput): LabelLayoutResult {
       let fixedTextPt = 0;
       let textCount = 0;
       if (!codeUnderQr && showBinCode && hasCode) { fixedTextPt += codeFontSizePt; textCount++; }
-      if (showBinName) textCount++; // name height is variable (co-scales with QR)
+      textCount += nameLines;
       if (textCount > 1) fixedTextPt += textCount - 1; // 1pt inter-element gaps
 
       const gapPt = textCount > 0 ? 2 : 0;
       const avail = contentHeightPt - fixedTextPt - gapPt;
 
       // Name co-scales proportionally with QR: name = baseNameFont * (QR / staticQR)
-      const nameRatio = showBinName && staticQrSizePt > 0 ? baseNameFontPt / staticQrSizePt : 0;
+      const nameRatio = nameLines > 0 && staticQrSizePt > 0 ? (nameLines * baseNameFontPt) / staticQrSizePt : 0;
       const qrM = 1 + codeRatio;
       heightQr = avail / (qrM + nameRatio);
 
       // Cap name growth at MAX_NAME_SCALE, recompute QR with fixed name
       if (staticQrSizePt > 0 && heightQr / staticQrSizePt > MAX_NAME_SCALE) {
         const cappedNamePt = baseNameFontPt * MAX_NAME_SCALE;
-        const availForQr = avail - (showBinName ? cappedNamePt : 0);
+        const availForQr = avail - nameLines * cappedNamePt;
         heightQr = availForQr / qrM;
       }
 
@@ -137,7 +139,7 @@ export function computeLabelLayout(input: LabelLayoutInput): LabelLayoutResult {
       heightQr = contentHeightPt / (1 + codeRatio);
 
       // Width: leave room for text column beside QR
-      const hasText = (!codeUnderQr && showBinCode && hasCode) || showBinName;
+      const hasText = (!codeUnderQr && showBinCode && hasCode) || nameLines > 0;
       const minTextWidthPt = hasText ? baseNameFontPt * 3 : 0;
       const gapWidthPt = hasText ? 4 : 0;
       widthQr = contentWidthPt - gapWidthPt - minTextWidthPt;

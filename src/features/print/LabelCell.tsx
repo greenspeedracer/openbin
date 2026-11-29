@@ -16,6 +16,7 @@ interface LabelCellProps {
   showColorSwatch?: boolean;
   iconSize?: string;
   showQrCode?: boolean;
+  showBinArea?: boolean;
   showBinName?: boolean;
   showIcon?: boolean;
   showBinCode?: boolean;
@@ -24,7 +25,7 @@ interface LabelCellProps {
   bleed?: CellBleed;
 }
 
-export function LabelCell({ bin, qrDataUrl, format, labelDirection, showColorSwatch, iconSize, showQrCode = true, showBinName = true, showIcon = true, showBinCode = true, textAlign = 'center', bleed = ZERO_BLEED }: LabelCellProps) {
+export function LabelCell({ bin, qrDataUrl, format, labelDirection, showColorSwatch, iconSize, showQrCode = true, showBinArea = true, showBinName = true, showIcon = true, showBinCode = true, textAlign = 'center', bleed = ZERO_BLEED }: LabelCellProps) {
   const Icon = resolveIcon(bin.icon);
   const colorPreset = showColorSwatch && bin.color ? resolveColor(bin.color) : null;
   const resolvedIconSize = iconSize ?? '11pt';
@@ -37,6 +38,7 @@ export function LabelCell({ bin, qrDataUrl, format, labelDirection, showColorSwa
     hasIcon: !!bin.icon,
     labelDirection,
     showQrCode,
+    showBinArea: showBinArea && !!bin.area_name,
     showBinName,
     showIcon,
     showBinCode,
@@ -124,6 +126,14 @@ export function LabelCell({ bin, qrDataUrl, format, labelDirection, showColorSwa
           {!layout.codeUnderQr && showBinCode && bin.short_code && (
             <div className="label-code font-mono font-bold" style={{ fontSize: codeFontSize }}>
               {bin.short_code}
+            </div>
+          )}
+          {showBinArea && bin.area_name && (
+            <div
+              className={cn('label-area', layout.isPortrait && textAlign === 'center' && 'text-center')}
+              style={{ fontSize: `${layout.nameFontSizePt.toFixed(1).replace(/\.0$/, '')}pt` }}
+            >
+              <span className="min-w-0 line-clamp-1">{bin.area_name}</span>
             </div>
           )}
           {showBinName && (
