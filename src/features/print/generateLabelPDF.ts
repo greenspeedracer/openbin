@@ -218,7 +218,13 @@ interface DrawLabelParams {
 }
 
 /** Measure the natural width of text column elements (inches). */
-function measureTextBlockWidth(doc: JsPDF, p: DrawLabelParams, layout: LabelLayoutResult, codeUnderQr: boolean): number {
+function measureTextBlockWidth(
+  doc: JsPDF,
+  p: DrawLabelParams,
+  layout: LabelLayoutResult,
+  codeUnderQr: boolean,
+  availW: number,
+): number {
   let maxW = 0;
   if (p.labelOptions.showBinCode && p.bin.short_code && !codeUnderQr) {
     const cellWidthIn = (layout.codeFontSizePt * 0.8) / 72;
@@ -227,7 +233,9 @@ function measureTextBlockWidth(doc: JsPDF, p: DrawLabelParams, layout: LabelLayo
   if (p.labelOptions.showBinArea && p.bin.area_name) {
     doc.setFont('LiberationSans', 'normal');
     doc.setFontSize(layout.nameFontSizePt);
-    maxW = Math.max(maxW, doc.getTextWidth(p.bin.area_name));
+    for (const line of wrapToLines(doc, p.bin.area_name, availW, 3)) {
+      maxW = Math.max(maxW, doc.getTextWidth(line) + 1 / 72);
+    }
   }
   if (p.labelOptions.showBinName) {
     doc.setFont('LiberationSans', 'bold');
@@ -251,7 +259,7 @@ function drawLandscapeLabel(doc: JsPDF, p: DrawLabelParams, layout: LabelLayoutR
 
   if (layout.mode === 'plain-qr' && p.qrDataUrl) {
     const blockH = p.qrSize + codeHeightIn;
-    const textNaturalW = measureTextBlockWidth(doc, p, layout, layout.codeUnderQr);
+    const textNaturalW = measureTextBlockWidth(doc, p, layout, layout.codeUnderQr, p.contentW - p.qrSize - p.gapIn);
     const offsetX = isLeftAligned ? 0 : computeCenterOffset(p.contentW, p.qrSize, p.gapIn, textNaturalW);
     const baseX = p.contentX + offsetX;
     const blockY = p.contentY + (p.contentH - blockH) / 2;
@@ -268,7 +276,7 @@ function drawLandscapeLabel(doc: JsPDF, p: DrawLabelParams, layout: LabelLayoutR
       if (iconDataUrl) leftBlockW = p.iconSizeIn;
     }
 
-    const textNaturalW = measureTextBlockWidth(doc, p, layout, false);
+    const textNaturalW = measureTextBlockWidth(doc, p, layout, false, p.contentW - leftBlockW - (leftBlockW > 0 ? p.gapIn : 0));
     const gap = leftBlockW > 0 ? p.gapIn : 0;
     const offsetX = isLeftAligned ? 0 : computeCenterOffset(p.contentW, leftBlockW, gap, textNaturalW);
     const baseX = p.contentX + offsetX;

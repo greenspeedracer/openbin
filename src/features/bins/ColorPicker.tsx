@@ -112,6 +112,24 @@ export function HueGradientPicker({ value, onChange }: { value: string; onChange
         </div>
       )}
 
+      {!isNeutral && !isFixed && (
+        <label className="flex items-center gap-2 px-2 text-[13px]">
+          Hue
+          <input
+            type="number"
+            min={0}
+            max={359}
+            value={currentHue === null ? '' : Math.round(currentHue)}
+            onChange={(e) => {
+              const n = Number.parseInt(e.target.value, 10);
+              if (Number.isNaN(n)) return;
+              onChange(buildColorKey(((n % 360) + 360) % 360, currentShade));
+            }}
+            className="h-8 w-20 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-transparent px-2 text-[15px]"
+          />
+        </label>
+      )}
+
       {/* Shade swatches */}
       {activeHue !== null && (
         <div className="flex overflow-hidden rounded-[var(--radius-sm)]">
