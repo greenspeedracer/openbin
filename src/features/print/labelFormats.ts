@@ -248,9 +248,28 @@ export const LABEL_FORMATS: LabelFormat[] = [
     pageWidth: 8.27,
     pageHeight: 11.69,
   },
+  {
+    key: 'BIN',
+    name: '4×8 (2"×1.25")',
+    columns: 4,
+    cellWidth: '2in',
+    cellHeight: '1.25in',
+    qrSize: '0.66in',
+    padding: '2pt 4pt',
+    nameFontSize: '8pt',
+    codeFontSize: '14pt',
+    pageMarginTop: '0.5in',
+    pageMarginBottom: '0.0625in',
+    pageMarginLeft: '0.0625in',
+    pageMarginRight: '0.0625in',
+    columnGap: '0.125in',
+    rowGap: '0.0625in',
+    pageWidth: 8.5,
+    pageHeight: 11,
+  },
 ];
 
-export const DEFAULT_LABEL_FORMAT = 'avery-5163';
+export const DEFAULT_LABEL_FORMAT = 'BIN';
 
 /**
  * Cross-reference of compatible Avery product numbers per format key.
