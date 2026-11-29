@@ -13,10 +13,30 @@ interface DownloadLabelPDFParams {
   labelOptions: LabelOptions;
   iconSize: string;
   qrStyle?: QrStyleOptions;
+  print?: boolean;
+}
+
+let printFrame: HTMLIFrameElement | null = null;
+let printUrl: string | null = null;
+
+function printBlob(blob: Blob) {
+  if (printFrame) printFrame.remove();
+  if (printUrl) URL.revokeObjectURL(printUrl);
+  printUrl = URL.createObjectURL(blob);
+  const frame = document.createElement('iframe');
+  frame.style.cssText =
+    'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;margin:0;padding:0';
+  frame.onload = () => {
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+  };
+  frame.src = printUrl;
+  document.body.appendChild(frame);
+  printFrame = frame;
 }
 
 export async function downloadLabelPDF(params: DownloadLabelPDFParams): Promise<void> {
-  const { bins, format, labelOptions, iconSize, qrStyle } = params;
+  const { bins, format, labelOptions, iconSize, qrStyle, print } = params;
 
   // 1. Generate QR data URLs (cache-hit from LRU cache since LabelSheet already generated them)
   const qrPixelSize = Math.round(parseFloat(format.qrSize) * 150);
@@ -40,6 +60,11 @@ export async function downloadLabelPDF(params: DownloadLabelPDFParams): Promise<
 
   // 3. Generate PDF blob
   const blob = await generateLabelPDF({ bins, format, labelOptions, qrMap, iconMap, iconSize });
+
+  if (print) {
+    printBlob(blob);
+    return;
+  }
 
   // 4. Trigger download via temporary <a> element
   const url = URL.createObjectURL(blob);

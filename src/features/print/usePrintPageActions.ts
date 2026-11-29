@@ -253,6 +253,17 @@ export function usePrintPageActions() {
     }
   }
 
+  async function handlePrintPDF() {
+    if (pdfLoading || expandedBins.length === 0) return;
+    setPdfLoading(true);
+    try {
+      const { downloadLabelPDF } = await import('./downloadLabelPDF');
+      await downloadLabelPDF({ bins: expandedBins, format: labelFormat, labelOptions, iconSize, qrStyle, print: true });
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
   return {
     allBins,
     areas,
@@ -278,6 +289,7 @@ export function usePrintPageActions() {
     ui: { binsExpanded, setBinsExpanded, formatExpanded, setFormatExpanded, optionsExpanded, setOptionsExpanded, qrStyleExpanded, setQrStyleExpanded, itemListOptionsExpanded, setItemListOptionsExpanded, nameCardOptionsExpanded, setNameCardOptionsExpanded },
     pdfLoading,
     handleDownloadPDF,
+    handlePrintPDF,
     labelSheetProps,
   };
 }

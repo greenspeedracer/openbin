@@ -22,9 +22,10 @@ interface PreviewPanelProps {
   printMode: PrintMode;
   itemSheetProps: React.ComponentProps<typeof ItemSheet>;
   nameSheetProps: React.ComponentProps<typeof NameSheet>;
+  onPrintPDF: () => void;
 }
 
-export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdfLoading, onDownloadPDF, labelSheetProps, printMode, itemSheetProps, nameSheetProps }: PreviewPanelProps) {
+export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdfLoading, onDownloadPDF, onPrintPDF, labelSheetProps, printMode, itemSheetProps, nameSheetProps }: PreviewPanelProps) {
   const t = useTerminology();
   const hasSelection = selectedBins.length > 0;
   const noun = printMode === 'items' ? 'List' : printMode === 'names' ? 'Name' : 'Label';
@@ -80,7 +81,7 @@ export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdf
     <>
       <div className="flex gap-2">
         <Button
-          onClick={() => window.print()}
+          onClick={printMode === 'labels' ? onPrintPDF : () => window.print()}
           disabled={!hasSelection}
           className="flex-1 rounded-[var(--radius-md)] h-12 text-[17px]"
         >
