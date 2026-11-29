@@ -10,7 +10,7 @@ interface CopiesStepperProps {
   icon?: LucideIcon;
 }
 
-export function CopiesStepper({ label, value, onChange, min = 1, max = 10, icon: Icon = Copy }: CopiesStepperProps) {
+export function CopiesStepper({ label, value, onChange, min = 1, max = 999, icon: Icon = Copy }: CopiesStepperProps) {
   return (
     <div className="px-1 pt-3 border-t border-[var(--border-subtle)]">
       <div className="flex items-center justify-between">

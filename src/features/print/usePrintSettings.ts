@@ -264,7 +264,7 @@ export function usePrintSettings() {
   }
 
   function updateCopies(copies: number) {
-    update({ copies: Math.max(1, Math.min(10, copies)) });
+    update({ copies: Math.max(1, Math.min(999, copies)) });
   }
 
   return {
