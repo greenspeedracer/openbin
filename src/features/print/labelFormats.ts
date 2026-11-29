@@ -249,8 +249,8 @@ export const LABEL_FORMATS: LabelFormat[] = [
     pageHeight: 11.69,
   },
   {
-    key: 'BIN',
-    name: '4×8 (2"×1.25")',
+    key: 'bin',
+    name: 'Bin 4×8 (2"×1.25")',
     columns: 4,
     cellWidth: '2in',
     cellHeight: '1.25in',
@@ -269,7 +269,7 @@ export const LABEL_FORMATS: LabelFormat[] = [
   },
 ];
 
-export const DEFAULT_LABEL_FORMAT = 'BIN';
+export const DEFAULT_LABEL_FORMAT = 'bin';
 
 /**
  * Cross-reference of compatible Avery product numbers per format key.
