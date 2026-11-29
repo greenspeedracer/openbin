@@ -258,7 +258,7 @@ export const LABEL_FORMATS: LabelFormat[] = [
     padding: '2pt 4pt',
     nameFontSize: '8pt',
     codeFontSize: '14pt',
-    pageMarginTop: '0.5in',
+    pageMarginTop: '0.4375in',
     pageMarginBottom: '0.0625in',
     pageMarginLeft: '0.0625in',
     pageMarginRight: '0.0625in',
