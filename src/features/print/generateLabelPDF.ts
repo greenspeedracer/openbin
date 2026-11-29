@@ -1,5 +1,8 @@
 import { resolveColor } from '@/lib/colorPalette';
 import type { Bin } from '@/types';
+import liberationMonoBold from './fonts/LiberationMono-Bold.ttf?url';
+import liberationSansBold from './fonts/LiberationSans-Bold.ttf?url';
+import liberationSansRegular from './fonts/LiberationSans-Regular.ttf?url';
 import type { LabelFormat } from './labelFormats';
 import { computeCellBleed, computeLabelsPerPage, computePageSize, computeRowsPerPage, getColumnGap, getRowGap } from './labelFormats';
 import type { LabelLayoutResult } from './labelLayout';
@@ -77,6 +80,31 @@ function drawQrBlock(
   }
 }
 
+async function loadFontBase64(url: string): Promise<string> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Font load failed: ${url}`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function registerFonts(doc: JsPDF) {
+  const [sansRegular, sansBold, monoBold] = await Promise.all([
+    loadFontBase64(liberationSansRegular),
+    loadFontBase64(liberationSansBold),
+    loadFontBase64(liberationMonoBold),
+  ]);
+  doc.addFileToVFS('LiberationSans-Regular.ttf', sansRegular);
+  doc.addFont('LiberationSans-Regular.ttf', 'LiberationSans', 'normal');
+  doc.addFileToVFS('LiberationSans-Bold.ttf', sansBold);
+  doc.addFont('LiberationSans-Bold.ttf', 'LiberationSans', 'bold');
+  doc.addFileToVFS('LiberationMono-Bold.ttf', monoBold);
+  doc.addFont('LiberationMono-Bold.ttf', 'LiberationMono', 'bold');
+}
+
 export async function generateLabelPDF(params: GenerateLabelPDFParams): Promise<Blob> {
   const { bins, format, labelOptions, qrMap, iconMap, iconSize } = params;
   const { default: jsPDF } = await import('jspdf');
@@ -89,6 +117,8 @@ export async function generateLabelPDF(params: GenerateLabelPDFParams): Promise<
     unit: 'in',
     format: [pageWidth, pageHeight],
   });
+  
+  await registerFonts(doc);
 
   const pages: Bin[][] = [];
   for (let i = 0; i < bins.length; i += perPage) {
@@ -195,12 +225,12 @@ function measureTextBlockWidth(doc: JsPDF, p: DrawLabelParams, layout: LabelLayo
     maxW = Math.max(maxW, p.bin.short_code.length * cellWidthIn);
   }
   if (p.labelOptions.showBinArea && p.bin.area_name) {
-    doc.setFont('helvetica', 'normal');
+    doc.setFont('LiberationSans', 'normal');
     doc.setFontSize(layout.nameFontSizePt);
     maxW = Math.max(maxW, doc.getTextWidth(p.bin.area_name));
   }
   if (p.labelOptions.showBinName) {
-    doc.setFont('helvetica', 'bold');
+    doc.setFont('LiberationSans', 'bold');
     doc.setFontSize(layout.nameFontSizePt);
     maxW = Math.max(maxW, doc.getTextWidth(p.bin.name));
   }
@@ -290,7 +320,7 @@ function drawPortraitLabel(doc: JsPDF, p: DrawLabelParams, layout: LabelLayoutRe
 
 /** Draw the short code centered under the QR image. */
 function drawCodeUnderQr(doc: JsPDF, code: string, qrX: number, codeY: number, qrSizeIn: number, fontSizePt: number) {
-  doc.setFont('courier', 'bold');
+  doc.setFont('LiberationMono', 'bold');
   doc.setFontSize(fontSizePt);
   const cellWidthIn = (fontSizePt * 0.8) / 72;
   const totalCodeW = code.length * cellWidthIn;
@@ -331,7 +361,7 @@ function drawTextColumn(
 
   for (const el of elements) {
     if (el.type === 'code') {
-      doc.setFont('courier', 'bold');
+      doc.setFont('LiberationMono', 'bold');
       doc.setFontSize(layout.codeFontSizePt);
       const code = p.bin.short_code;
       const cellWidthIn = (layout.codeFontSizePt * 0.8) / 72;
@@ -348,13 +378,13 @@ function drawTextColumn(
       }
       curY += layout.codeFontSizePt / 72 + lineGap;
     } else if (el.type === 'area') {
-      doc.setFont('helvetica', 'normal');
+      doc.setFont('LiberationSans', 'normal');
       doc.setFontSize(layout.nameFontSizePt);
       const area = truncateToWidth(doc, p.bin.area_name, textW);
       doc.text(area, anchorX, curY + layout.nameFontSizePt / 72 * 0.8, { align });
       curY += layout.nameFontSizePt / 72 + lineGap;
     } else if (el.type === 'name') {
-      doc.setFont('helvetica', 'bold');
+      doc.setFont('LiberationSans', 'bold');
       doc.setFontSize(layout.nameFontSizePt);
       const name = truncateToWidth(doc, p.bin.name, textW);
       doc.text(name, anchorX, curY + layout.nameFontSizePt / 72 * 0.8, { align });
