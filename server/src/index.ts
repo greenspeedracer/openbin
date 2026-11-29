@@ -87,6 +87,8 @@ function buildCspHeader(): string {
     "style-src 'self' 'unsafe-inline';",
     `connect-src 'self' ${CF_BEACON_CONNECT_SRC};`,
     "worker-src 'self' blob:;",
+    "frame-src 'self' blob:;",
+    "object-src 'self' blob:;",
   ].join(' ');
 }
 
