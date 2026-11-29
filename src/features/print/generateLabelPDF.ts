@@ -331,6 +331,14 @@ function drawCodeUnderQr(doc: JsPDF, code: string, qrX: number, codeY: number, q
   }
 }
 
+function wrapToLines(doc: JsPDF, text: string, maxWidth: number, maxLines: number): string[] {
+  const lines: string[] = doc.splitTextToSize(text, maxWidth);
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  kept[maxLines - 1] = truncateToWidth(doc, `${kept[maxLines - 1]} ${lines.slice(maxLines).join(' ')}`, maxWidth);
+  return kept;
+}
+
 function drawTextColumn(
   doc: JsPDF,
   p: DrawLabelParams,
@@ -341,9 +349,18 @@ function drawTextColumn(
   startY?: number,
   codeDrawnUnderQr = false,
 ) {
-  const elements: { type: 'code' | 'area' | 'name'; height: number }[] = [];
+  const elements: { type: 'code' | 'area' | 'name'; height: number; lines?: string[] }[] = [];
   if (p.labelOptions.showBinCode && p.bin.short_code && !codeDrawnUnderQr) elements.push({ type: 'code', height: layout.codeFontSizePt / 72 });
-  if (p.labelOptions.showBinArea && p.bin.area_name) elements.push({ type: 'area', height: layout.nameFontSizePt / 72 });
+  if (p.labelOptions.showBinArea && p.bin.area_name) {
+    doc.setFont('LiberationSans', 'normal');
+    doc.setFontSize(layout.nameFontSizePt);
+    const lines = wrapToLines(doc, p.bin.area_name, textW, 3);
+    elements.push({
+      type: 'area',
+      height: (layout.nameFontSizePt / 72) * lines.length + (lines.length - 1) / 72,
+      lines,
+    });
+  }
   if (p.labelOptions.showBinName) elements.push({ type: 'name', height: layout.nameFontSizePt / 72 });
 
   const lineGap = 1 / 72;
@@ -380,9 +397,12 @@ function drawTextColumn(
     } else if (el.type === 'area') {
       doc.setFont('LiberationSans', 'normal');
       doc.setFontSize(layout.nameFontSizePt);
-      const area = truncateToWidth(doc, p.bin.area_name, textW);
-      doc.text(area, anchorX, curY + layout.nameFontSizePt / 72 * 0.8, { align });
-      curY += layout.nameFontSizePt / 72 + lineGap;
+      const lineStep = layout.nameFontSizePt / 72 + lineGap;
+      const lines = el.lines ?? [];
+      for (let i = 0; i < lines.length; i++) {
+        doc.text(lines[i], anchorX, curY + (layout.nameFontSizePt / 72) * 0.8 + i * lineStep, { align });
+      }
+      curY += el.height + lineGap;
     } else if (el.type === 'name') {
       doc.setFont('LiberationSans', 'bold');
       doc.setFontSize(layout.nameFontSizePt);

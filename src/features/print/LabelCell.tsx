@@ -133,7 +133,7 @@ export function LabelCell({ bin, qrDataUrl, format, labelDirection, showColorSwa
               className={cn('label-area', layout.isPortrait && textAlign === 'center' && 'text-center')}
               style={{ fontSize: `${layout.nameFontSizePt.toFixed(1).replace(/\.0$/, '')}pt` }}
             >
-              <span className="min-w-0 line-clamp-1">{bin.area_name}</span>
+              <span className="min-w-0 line-clamp-3">{bin.area_name}</span>
             </div>
           )}
           {showBinName && (
