@@ -47,6 +47,7 @@ export function createSdkModel(config: AiProviderConfig, customFetch?: typeof gl
         baseURL: config.endpointUrl,
         apiKey: config.apiKey,
         fetch: customFetch,
+        supportsStructuredOutputs: true,
       });
       return provider(config.model);
     }
