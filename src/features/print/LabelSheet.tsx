@@ -3,7 +3,7 @@ import { batchGenerateQRDataURLs } from '@/lib/qr';
 import type { Bin } from '@/types';
 import { LabelCell } from './LabelCell';
 import type { LabelFormat } from './labelFormats';
-import { buildColorMap, computeCellBleed, computeLabelsPerPage, computePageSize, computeRowsPerPage, DEFAULT_LABEL_FORMAT, getLabelFormat } from './labelFormats';
+import { buildColorMap, computeLabelFillInset, computeLabelsPerPage, computePageSize, DEFAULT_LABEL_FORMAT, getLabelFormat } from './labelFormats';
 import type { LabelDirection, QrStyleOptions } from './usePrintSettings';
 import { isDefaultQrStyle } from './usePrintSettings';
 
@@ -75,7 +75,7 @@ export function LabelSheet({ bins, format, labelDirection, showColorSwatch, icon
   }
 
   const perPage = computeLabelsPerPage(labelFormat);
-  const rowsPerPage = computeRowsPerPage(labelFormat);
+  // const rowsPerPage = computeRowsPerPage(labelFormat);
   const pages: Bin[][] = [];
   for (let i = 0; i < bins.length; i += perPage) {
     pages.push(bins.slice(i, i + perPage));
@@ -110,10 +110,10 @@ export function LabelSheet({ bins, format, labelDirection, showColorSwatch, icon
               rowGap: labelFormat.rowGap ?? 0,
             }}
           >
-            {pageBins.map((bin, binIdx) => {
-              const row = Math.floor(binIdx / labelFormat.columns);
-              const col = binIdx % labelFormat.columns;
-              const bleed = computeCellBleed(labelFormat, row, col, rowsPerPage);
+            {pageBins.map((bin) => {
+              // const row = Math.floor(binIdx / labelFormat.columns);
+              // const col = binIdx % labelFormat.columns;
+              const bleed = computeLabelFillInset();
               return (
                 <LabelCell
                   key={bin.id}

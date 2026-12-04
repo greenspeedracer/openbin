@@ -4,7 +4,7 @@ import liberationMonoBold from './fonts/LiberationMono-Bold.ttf?url';
 import liberationSansBold from './fonts/LiberationSans-Bold.ttf?url';
 import liberationSansRegular from './fonts/LiberationSans-Regular.ttf?url';
 import type { LabelFormat } from './labelFormats';
-import { computeCellBleed, computeLabelsPerPage, computePageSize, computeRowsPerPage, getColumnGap, getRowGap } from './labelFormats';
+import { computeLabelFillInset, computeLabelsPerPage, computePageSize, getColumnGap, getRowGap } from './labelFormats';
 import type { LabelLayoutResult } from './labelLayout';
 import { computeLabelLayout } from './labelLayout';
 import { setFillHex } from './pdfColor';
@@ -131,7 +131,7 @@ export async function generateLabelPDF(params: GenerateLabelPDFParams): Promise<
   const cellH = parseFloat(format.cellHeight);
   const colGap = getColumnGap(format);
   const rowGap = getRowGap(format);
-  const rowsPerPage = computeRowsPerPage(format);
+  // const rowsPerPage = computeRowsPerPage(format);
   const pad = parsePaddingPt(format.padding);
   const padIn = { top: pad.top / 72, right: pad.right / 72, bottom: pad.bottom / 72, left: pad.left / 72 };
   const gapIn = 4 / 72;
@@ -172,7 +172,7 @@ export async function generateLabelPDF(params: GenerateLabelPDFParams): Promise<
       });
 
       if (layout.useColoredCell && colorPreset) {
-        const bleed = computeCellBleed(format, row, col, rowsPerPage);
+        const bleed = computeLabelFillInset();
         setFillHex(doc, colorPreset.bg);
         doc.rect(
           cellX - bleed.left,

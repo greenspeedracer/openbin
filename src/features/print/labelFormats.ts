@@ -72,6 +72,17 @@ export function computeCellBleed(
   };
 }
 
+export const LABEL_FILL_INSET_IN = 0.1;
+
+export function computeLabelFillInset(): CellBleed {
+  return {
+    top: -LABEL_FILL_INSET_IN,
+    right: -LABEL_FILL_INSET_IN,
+    bottom: -LABEL_FILL_INSET_IN,
+    left: -LABEL_FILL_INSET_IN,
+  };
+}
+
 export function getOrientation(fmt: LabelFormat): 'landscape' | 'portrait' {
   return fmt.orientation ?? 'landscape';
 }
