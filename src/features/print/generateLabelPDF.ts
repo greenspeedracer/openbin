@@ -255,7 +255,7 @@ function computeCenterOffset(contentW: number, leftBlockW: number, gap: number, 
 
 function drawLandscapeLabel(doc: JsPDF, p: DrawLabelParams, layout: LabelLayoutResult) {
   const isLeftAligned = p.labelOptions.textAlign === 'left';
-  const codeHeightIn = layout.codeUnderQr ? layout.qrCodeFontSizePt / 72 : 0;
+  const codeHeightIn = layout.codeUnderQr ? (layout.qrCodeFontSizePt / 72) * 0.8 : 0;
 
   if (layout.mode === 'plain-qr' && p.qrDataUrl) {
     const blockH = p.qrSize + codeHeightIn;
