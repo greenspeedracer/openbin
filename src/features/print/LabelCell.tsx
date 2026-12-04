@@ -70,7 +70,7 @@ export function LabelCell({ bin, qrDataUrl, format, labelDirection, showColorSwa
     const codeLabel = layout.codeUnderQr ? (
       <div
         className="label-code font-mono font-bold"
-        style={{ fontSize: qrCodeFontSize }}
+        style={{ fontSize: qrCodeFontSize, marginBottom: '-0.29em' }}
       >
         {bin.short_code}
       </div>
