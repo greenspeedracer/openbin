@@ -11,10 +11,10 @@ export function BleedLayer({ bleed, color }: BleedLayerProps) {
       aria-hidden
       style={{
         position: 'absolute',
-        top: `-${bleed.top}in`,
-        right: `-${bleed.right}in`,
-        bottom: `-${bleed.bottom}in`,
-        left: `-${bleed.left}in`,
+        top: `${-bleed.top}in`,
+        right: `${-bleed.right}in`,
+        bottom: `${-bleed.bottom}in`,
+        left: `${-bleed.left}in`,
         backgroundColor: color,
         printColorAdjust: 'exact',
         WebkitPrintColorAdjust: 'exact',
