@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useState } from 'react';
-import { buildColorKey, hslToHex, resolveColor, SHADE_COUNT } from '@/lib/colorPalette';
+import { useEffect, useState } from 'react';
+import { buildColorKey, hslToHex, isHexColor, resolveColor, SHADE_COUNT } from '@/lib/colorPalette';
 import { useColorGradient } from '@/lib/useColorGradient';
 import { cn } from '@/lib/utils';
 
@@ -130,6 +130,8 @@ export function HueGradientPicker({ value, onChange }: { value: string; onChange
         </label>
       )}
 
+      <HexRgbInputs value={value} onChange={onChange} />
+
       {/* Shade swatches */}
       {activeHue !== null && (
         <div className="flex overflow-hidden rounded-[var(--radius-sm)]">
@@ -152,6 +154,67 @@ export function HueGradientPicker({ value, onChange }: { value: string; onChange
           })}
         </div>
       )}
+    </div>
+  );
+}
+
+function HexRgbInputs({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+  const current = resolveColor(value)?.bg ?? '';
+  const [hexDraft, setHexDraft] = useState(current);
+  const [rgbDraft, setRgbDraft] = useState<string[]>(['', '', '']);
+
+  useEffect(() => {
+    setHexDraft(current);
+    setRgbDraft(
+      isHexColor(current)
+        ? [parseInt(current.slice(1, 3), 16), parseInt(current.slice(3, 5), 16), parseInt(current.slice(5, 7), 16)].map(String)
+        : ['', '', ''],
+    );
+  }, [current]);
+
+  const commitHex = (raw: string) => {
+    setHexDraft(raw);
+    const m = /^#?([0-9a-fA-F]{6})$/.exec(raw.trim());
+    if (m) onChange(`#${m[1].toUpperCase()}`);
+  };
+
+  const commitChannel = (idx: number, raw: string) => {
+    const next = [...rgbDraft];
+    next[idx] = raw;
+    setRgbDraft(next);
+    const nums = next.map((s) => Number.parseInt(s, 10));
+    if (nums.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return;
+    onChange(`#${nums.map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase()}`);
+  };
+
+  const inputClass = 'h-8 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-transparent px-2 text-[15px]';
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-2 text-[13px]">
+      <label className="flex items-center gap-1">
+        Hex
+        <input
+          type="text"
+          value={hexDraft}
+          maxLength={7}
+          spellCheck={false}
+          onChange={(e) => commitHex(e.target.value)}
+          className={cn(inputClass, 'w-24 font-mono')}
+        />
+      </label>
+      {(['R', 'G', 'B'] as const).map((ch, i) => (
+        <label key={ch} className="flex items-center gap-1">
+          {ch}
+          <input
+            type="number"
+            min={0}
+            max={255}
+            value={rgbDraft[i]}
+            onChange={(e) => commitChannel(i, e.target.value)}
+            className={cn(inputClass, 'w-16')}
+          />
+        </label>
+      ))}
     </div>
   );
 }

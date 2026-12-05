@@ -126,6 +126,17 @@ export function buildColorKey(hue: number | 'neutral', shade: number): string {
   return `${hue}:${shade}`;
 }
 
+const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
+
+export function isHexColor(value: string): boolean {
+  return HEX_COLOR_REGEX.test(value);
+}
+
+function computeHexPreset(hex: string): ColorPreset {
+  const upper = hex.toUpperCase();
+  return { key: hex, label: upper, ref: upper, dot: upper, bg: upper, bgDark: upper, bgCss: upper };
+}
+
 function computePreset(hue: number | 'neutral', shade: number): ColorPreset {
   const [dotS, dotL, mixPct] = SHADE_PARAMS[shade];
   const h = hue === 'neutral' ? 0 : hue;
@@ -196,6 +207,12 @@ export function resolveColor(key: string): ColorPreset | undefined {
   if (fixed) {
     resolveCache.set(key, fixed);
     return fixed;
+  }
+
+  if (isHexColor(key)) {
+    const preset = computeHexPreset(key);
+    resolveCache.set(key, preset);
+    return preset;
   }
 
   // Try parsing as new hue:shade format
@@ -290,14 +307,18 @@ export function getHueRange(colorKey: string): string | null {
   // Fixed keys map to neutral (gray filter)
   if (colorKey in FIXED_KEY_MAP) return 'neutral';
 
-  // Resolve legacy keys first
-  const effectiveKey = LEGACY_KEY_MAP[colorKey] ?? colorKey;
-  const parsed = parseColorKey(effectiveKey);
-  if (!parsed) return null;
-
-  if (parsed.hue === 'neutral') return 'neutral';
-
-  const h = ((parsed.hue % 360) + 360) % 360;
+  let h: number;
+  if (isHexColor(colorKey)) {
+    const hsl = hexToHsl(colorKey);
+    if (hsl.s < 10) return 'neutral';
+    h = hsl.h % 360;
+  } else {
+    const effectiveKey = LEGACY_KEY_MAP[colorKey] ?? colorKey;
+    const parsed = parseColorKey(effectiveKey);
+    if (!parsed) return null;
+    if (parsed.hue === 'neutral') return 'neutral';
+    h = ((parsed.hue % 360) + 360) % 360;
+  }
   for (const range of HUE_RANGES) {
     if (range.name === 'neutral') continue;
     // Handle the red wrap-around case
