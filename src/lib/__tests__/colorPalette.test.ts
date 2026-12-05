@@ -6,7 +6,10 @@ import {
   getHueRange,
   HUE_RANGES,
   hexToHsl,
+  hexToHsv,
   hslToHex,
+  hsvToHex,
+  isHexColor,
   needsLightText,
   parseColorKey,
   relativeLuminance,
@@ -337,6 +340,50 @@ describe('colorPalette', () => {
     it('fixed presets have bgDark', () => {
       expect(resolveColor('black')?.bgDark).toBe('#1C1C1E');
       expect(resolveColor('white')?.bgDark).toBe('#F2F2F7');
+    });
+  });
+  describe('hsvToHex / hexToHsv', () => {
+    it('round-trips a deterministic sample of hex colors exactly', () => {
+      for (let i = 0; i < 4000; i++) {
+        const n = (i * 4194301) % 0x1000000;
+        const hex = `#${n.toString(16).padStart(6, '0')}`.toUpperCase();
+        const { h, s, v } = hexToHsv(hex);
+        expect(hsvToHex(h, s, v)).toBe(hex);
+      }
+    });
+
+    it('converts known colors', () => {
+      expect(hsvToHex(0, 1, 1)).toBe('#FF0000');
+      expect(hsvToHex(120, 1, 1)).toBe('#00FF00');
+      expect(hsvToHex(240, 1, 1)).toBe('#0000FF');
+      expect(hsvToHex(0, 0, 1)).toBe('#FFFFFF');
+      expect(hsvToHex(200, 0.5, 0)).toBe('#000000');
+      expect(hexToHsv('#FF0000')).toEqual({ h: 0, s: 1, v: 1 });
+      expect(hexToHsv('#000000')).toEqual({ h: 0, s: 0, v: 0 });
+    });
+  });
+
+  describe('hex colors', () => {
+    it('isHexColor accepts only #RRGGBB', () => {
+      expect(isHexColor('#a1b2c3')).toBe(true);
+      expect(isHexColor('#A1B2C3')).toBe(true);
+      expect(isHexColor('a1b2c3')).toBe(false);
+      expect(isHexColor('#abc')).toBe(false);
+      expect(isHexColor('220:2')).toBe(false);
+    });
+
+    it('resolveColor returns the exact hex for #RRGGBB', () => {
+      const preset = resolveColor('#a1b2c3');
+      expect(preset?.bg).toBe('#A1B2C3');
+      expect(preset?.bgDark).toBe('#A1B2C3');
+      expect(preset?.key).toBe('#a1b2c3');
+    });
+
+    it('getHueRange classifies hex colors', () => {
+      expect(getHueRange('#FF0000')).toBe('red');
+      expect(getHueRange('#00FF00')).toBe('green');
+      expect(getHueRange('#808080')).toBe('neutral');
+      expect(getHueRange('220:2')).toBe('blue');
     });
   });
 });

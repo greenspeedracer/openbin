@@ -1,7 +1,6 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { buildColorKey, hslToHex, isHexColor, resolveColor, SHADE_COUNT } from '@/lib/colorPalette';
-import { useColorGradient } from '@/lib/useColorGradient';
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
+import { buildColorKey, type Hsv, hexToHsv, hslToHex, hsvToHex, isHexColor, parseColorKey, resolveColor } from '@/lib/colorPalette';
 import { cn } from '@/lib/utils';
 
 interface ColorPickerProps {
@@ -10,152 +9,6 @@ interface ColorPickerProps {
   secondaryLabel?: string;
   secondaryValue?: string;
   onSecondaryChange?: (color: string) => void;
-}
-
-function getShadePreview(hue: number | 'neutral', shade: number): string {
-  const key = buildColorKey(hue, shade);
-  return resolveColor(key)?.bgCss ?? hslToHex(hue === 'neutral' ? 0 : hue, 70, 50);
-}
-
-export function HueGradientPicker({ value, onChange }: { value: string; onChange: (color: string) => void }) {
-  const {
-    barRef,
-    isBlack,
-    isWhite,
-    isFixed,
-    isNeutral,
-    currentHue,
-    currentShade,
-    activeHue,
-    handlePointerDown,
-    handlePointerMove,
-    selectShade,
-  } = useColorGradient({ value, onChange });
-
-  return (
-    <div className="space-y-2.5">
-      {/* None + Black/White + Gray buttons */}
-      <div className="flex gap-2 p-2">
-        <button
-          type="button"
-          onClick={() => onChange('')}
-          title="Choose a color"
-          className={cn(
-            'h-7 w-7 rounded-full transition-colors',
-            !value
-              ? 'ring-2 ring-[var(--accent)] '
-              : 'hover:opacity-80'
-          )}
-          style={{ background: 'conic-gradient(from 0deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)' }}
-        />
-        <button
-          type="button"
-          onClick={() => onChange('black')}
-          title="Black"
-          className={cn(
-            'h-7 w-7 rounded-full transition-colors',
-            isBlack
-              ? 'ring-2 ring-[var(--accent)] '
-              : 'hover:opacity-80'
-          )}
-          style={{ backgroundColor: '#1C1C1E' }}
-        />
-        <button
-          type="button"
-          onClick={() => onChange('white')}
-          title="White"
-          className={cn(
-            'h-7 w-7 rounded-full border border-[var(--border-subtle)] transition-colors',
-            isWhite
-              ? 'ring-2 ring-[var(--accent)] '
-              : 'hover:opacity-80'
-          )}
-          style={{ backgroundColor: '#F2F2F7' }}
-        />
-        <button
-          type="button"
-          onClick={() => onChange(buildColorKey('neutral', currentShade))}
-          title="Gray"
-          className={cn(
-            'h-7 w-7 rounded-full transition-colors',
-            isNeutral
-              ? 'ring-2 ring-[var(--accent)] '
-              : 'hover:opacity-80'
-          )}
-          style={{ backgroundColor: hslToHex(0, 0, 52) }}
-        />
-      </div>
-
-      {/* Gradient bar (hidden when neutral or fixed) */}
-      {!isNeutral && !isFixed && (
-        <div
-          ref={barRef}
-          className="relative h-7 rounded-[var(--radius-sm)] cursor-pointer touch-none"
-          style={{
-            background: `linear-gradient(to right, ${
-              Array.from({ length: 13 }, (_, i) => `hsl(${i * 30}, 75%, 55%)`).join(', ')
-            })`,
-          }}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-        >
-          {currentHue !== null && (
-            <div
-              className="absolute top-1/2 h-5 w-5 rounded-full border-2 border-white pointer-events-none"
-              style={{
-                left: `${(currentHue / 360) * 100}%`,
-                transform: 'translate(-50%, -50%)',
-                backgroundColor: hslToHex(currentHue, 75, 55),
-              }}
-            />
-          )}
-        </div>
-      )}
-
-      {!isNeutral && !isFixed && (
-        <label className="flex items-center gap-2 px-2 text-[13px]">
-          Hue
-          <input
-            type="number"
-            min={0}
-            max={359}
-            value={currentHue === null ? '' : Math.round(currentHue)}
-            onChange={(e) => {
-              const n = Number.parseInt(e.target.value, 10);
-              if (Number.isNaN(n)) return;
-              onChange(buildColorKey(((n % 360) + 360) % 360, currentShade));
-            }}
-            className="h-8 w-20 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-transparent px-2 text-[15px]"
-          />
-        </label>
-      )}
-
-      <HexRgbInputs value={value} onChange={onChange} />
-
-      {/* Shade swatches */}
-      {activeHue !== null && (
-        <div className="flex overflow-hidden rounded-[var(--radius-sm)]">
-          {Array.from({ length: SHADE_COUNT }, (_, i) => {
-            const isActive = currentShade === i;
-            return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed-size shade swatches
-              <button key={i}
-                type="button"
-                onClick={() => selectShade(i)}
-                className={cn(
-                  'flex-1 h-8 transition-all',
-                  i === 0 && 'rounded-l-[var(--radius-sm)]',
-                  i === SHADE_COUNT - 1 && 'rounded-r-[var(--radius-sm)]',
-                  isActive && 'ring-2 ring-white ring-inset shadow-[inset_0_0_0_2px_rgba(0,0,0,0.2)] dark:shadow-none'
-                )}
-                style={{ backgroundColor: getShadePreview(activeHue, i) }}
-              />
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
 }
 
 function HexRgbInputs({ value, onChange }: { value: string; onChange: (color: string) => void }) {
@@ -219,6 +72,130 @@ function HexRgbInputs({ value, onChange }: { value: string; onChange: (color: st
   );
 }
 
+function QuickColorButtons({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+  const isNeutral = parseColorKey(value)?.hue === 'neutral';
+  const ring = 'ring-2 ring-[var(--accent)]';
+  return (
+    <div className="flex gap-2 p-2">
+      <button
+        type="button"
+        onClick={() => onChange('')}
+        title="None"
+        className={cn('h-7 w-7 rounded-full transition-colors', !value ? ring : 'hover:opacity-80')}
+        style={{ background: 'conic-gradient(from 0deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)' }}
+      />
+      <button
+        type="button"
+        onClick={() => onChange('black')}
+        title="Black"
+        className={cn('h-7 w-7 rounded-full transition-colors', value === 'black' ? ring : 'hover:opacity-80')}
+        style={{ backgroundColor: '#1C1C1E' }}
+      />
+      <button
+        type="button"
+        onClick={() => onChange('white')}
+        title="White"
+        className={cn('h-7 w-7 rounded-full border border-[var(--border-subtle)] transition-colors', value === 'white' ? ring : 'hover:opacity-80')}
+        style={{ backgroundColor: '#F2F2F7' }}
+      />
+      <button
+        type="button"
+        onClick={() => onChange(buildColorKey('neutral', 2))}
+        title="Gray"
+        className={cn('h-7 w-7 rounded-full transition-colors', isNeutral ? ring : 'hover:opacity-80')}
+        style={{ backgroundColor: hslToHex(0, 0, 52) }}
+      />
+    </div>
+  );
+}
+
+function useDragArea(onMove: (x: number, y: number) => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const update = (e: ReactPointerEvent) => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const x = Math.max(0, Math.min((e.clientX - rect.left) / rect.width, 1));
+    const y = Math.max(0, Math.min((e.clientY - rect.top) / rect.height, 1));
+    onMove(x, y);
+  };
+  return {
+    ref,
+    handlers: {
+      onPointerDown: (e: ReactPointerEvent) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        update(e);
+      },
+      onPointerMove: (e: ReactPointerEvent) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) update(e);
+      },
+    },
+  };
+}
+
+export function ColorSquarePicker({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+  const current = resolveColor(value)?.bg ?? '';
+  const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(current || '#FF0000'));
+
+  useEffect(() => {
+    if (!current) return;
+    setHsv((prev) => (hsvToHex(prev.h, prev.s, prev.v) === current ? prev : hexToHsv(current)));
+  }, [current]);
+
+  const emit = (next: Hsv) => {
+    setHsv(next);
+    onChange(hsvToHex(next.h, next.s, next.v));
+  };
+
+  const square = useDragArea((x, y) => emit({ ...hsv, s: x, v: 1 - y }));
+  const hueBar = useDragArea((x) => emit({ ...hsv, h: x * 360 }));
+  const hueColor = `hsl(${hsv.h}, 100%, 50%)`;
+
+  return (
+    <div className="space-y-2.5">
+      <QuickColorButtons value={value} onChange={onChange} />
+
+      <div
+        ref={square.ref}
+        {...square.handlers}
+        className="relative h-40 rounded-[var(--radius-sm)] cursor-crosshair touch-none"
+        style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${hueColor})` }}
+      >
+        {current && (
+          <div
+            className="absolute h-5 w-5 rounded-full border-2 border-white pointer-events-none"
+            style={{
+              left: `${hsv.s * 100}%`,
+              top: `${(1 - hsv.v) * 100}%`,
+              transform: 'translate(-50%, -50%)',
+              backgroundColor: current,
+            }}
+          />
+        )}
+      </div>
+
+      <div
+        ref={hueBar.ref}
+        {...hueBar.handlers}
+        className="relative h-7 rounded-[var(--radius-sm)] cursor-pointer touch-none"
+        style={{ background: 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)' }}
+      >
+        {current && (
+          <div
+            className="absolute top-1/2 h-5 w-5 rounded-full border-2 border-white pointer-events-none"
+            style={{
+              left: `${(hsv.h / 360) * 100}%`,
+              transform: 'translate(-50%, -50%)',
+              backgroundColor: hueColor,
+            }}
+          />
+        )}
+      </div>
+
+      <HexRgbInputs value={value} onChange={onChange} />
+    </div>
+  );
+}
+
 function ColorDot({ colorKey }: { colorKey: string }) {
   const preset = resolveColor(colorKey);
   if (preset) {
@@ -269,11 +246,11 @@ export function ColorPicker({ value, onChange, secondaryLabel, secondaryValue, o
           {hasSecondary && (
             <p className="text-[12px] text-[var(--text-tertiary)]">Color</p>
           )}
-          <HueGradientPicker value={value} onChange={onChange} />
+          <ColorSquarePicker value={value} onChange={onChange} />
           {hasSecondary && (
             <>
               <p className="text-[12px] text-[var(--text-tertiary)]">{secondaryLabel}</p>
-              <HueGradientPicker
+              <ColorSquarePicker
                 value={secondaryValue ?? ''}
                 onChange={(v) => onSecondaryChange?.(v)}
               />

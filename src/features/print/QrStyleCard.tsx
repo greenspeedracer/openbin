@@ -6,8 +6,8 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import { OptionGroup } from '@/components/ui/option-group';
 import { Switch } from '@/components/ui/switch';
-import { HueGradientPicker } from '@/features/bins/ColorPicker';
-import { buildColorKey, hexToHsl, resolveColor, SHADE_COUNT } from '@/lib/colorPalette';
+import { ColorSquarePicker } from '@/features/bins/ColorPicker';
+import { resolveColor } from '@/lib/colorPalette';
 import { cn } from '@/lib/utils';
 import type { QrStyleOptions } from './usePrintSettings';
 import { DEFAULT_QR_STYLE, isDefaultQrStyle } from './usePrintSettings';
@@ -132,44 +132,15 @@ function MiniPreview({ style }: { style: QrStyleOptions }) {
   );
 }
 
-/** Convert a hex color to the nearest color key for HueGradientPicker. */
-function hexToColorKey(hex: string): string {
-  if (!hex) return '';
-  const lower = hex.toLowerCase();
-  if (lower === '#000000' || lower === '#1c1c1e') return 'black';
-  if (lower === '#f2f2f7' || lower === '#ffffff') return 'white';
-
-  const { h, s, l } = hexToHsl(hex);
-  const hue = s < 10 ? 'neutral' as const : h;
-  const shadeLightness = [72, 62, 52, 42, 32];
-  let bestShade = 2;
-  let bestDist = Infinity;
-  for (let i = 0; i < SHADE_COUNT; i++) {
-    const dist = Math.abs(l - shadeLightness[i]);
-    if (dist < bestDist) { bestDist = dist; bestShade = i; }
-  }
-  return buildColorKey(hue, bestShade);
-}
-
 function QrColorPicker({ value, onChange, label }: { value: string; onChange: (hex: string) => void; label: string }) {
-  const [colorKey, setColorKey] = useState(() => hexToColorKey(value));
-
-  useEffect(() => {
-    setColorKey(hexToColorKey(value));
-  }, [value]);
-
-  function handleChange(key: string) {
-    setColorKey(key);
-    if (key) {
-      const preset = resolveColor(key);
-      onChange(preset?.dot ?? '#000000');
-    }
+  function handleChange(color: string) {
+    if (color) onChange(resolveColor(color)?.bg ?? '#000000');
   }
 
   return (
     <div>
       <span className="text-[12px] text-[var(--text-secondary)] font-medium block mb-2">{label}</span>
-      <HueGradientPicker value={colorKey} onChange={handleChange} />
+      <ColorSquarePicker value={value} onChange={handleChange} />
     </div>
   );
 }
