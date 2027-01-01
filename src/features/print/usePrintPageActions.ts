@@ -72,7 +72,8 @@ export function usePrintPageActions() {
   const [nameCardOptionsExpanded, setNameCardOptionsExpanded] = useState(true);
 
   const { formatKey, customState, labelOptions, presets: savedPresets, qrStyle: savedQrStyle, printMode: savedPrintMode, itemListOptions: savedItemListOptions } = settings;
-  const qrStyle = savedQrStyle ?? DEFAULT_QR_STYLE;
+  const [errorCorrection, setErrorCorrection] = useState(DEFAULT_QR_STYLE.errorCorrection);
+  const qrStyle = { ...(savedQrStyle ?? DEFAULT_QR_STYLE), errorCorrection };
   const displayUnit: DisplayUnit = settings.displayUnit ?? 'in';
   const printMode: PrintMode = savedPrintMode ?? 'labels';
   const itemListOptions = savedItemListOptions ?? DEFAULT_ITEM_LIST_OPTIONS;
@@ -188,6 +189,7 @@ export function usePrintPageActions() {
   }
 
   function handleUpdateQrStyle(style: QrStyleOptions) {
+    setErrorCorrection(style.errorCorrection);
     updateQrStyle(style);
   }
 
