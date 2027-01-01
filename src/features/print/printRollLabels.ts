@@ -53,7 +53,7 @@ async function renderRollLabel(bin: Bin): Promise<string> {
   ctx.drawImage(qr, (SIZE - QR_SIZE) / 2, QR_TOP, QR_SIZE, QR_SIZE);
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'center';
-  drawFitted(ctx, bin.name, NAME_BASELINE);
+  drawFitted(ctx, [bin.area_name, bin.name].filter(Boolean).join(' '), NAME_BASELINE);
   drawFitted(ctx, bin.short_code, CODE_BASELINE);
   return canvas.toDataURL('image/png');
 }
