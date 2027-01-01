@@ -80,11 +80,11 @@ export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdf
 
   return (
     <>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           onClick={printMode === 'labels' ? onPrintPDF : () => window.print()}
           disabled={!hasSelection}
-          className="flex-1 rounded-[var(--radius-md)] h-12 text-[17px]"
+          className="flex-1 basis-full sm:basis-0 rounded-[var(--radius-md)] h-12 text-[17px]"
         >
           <Printer className="h-5 w-5 mr-2.5" />
           {hasSelection
@@ -96,7 +96,7 @@ export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdf
             variant="outline"
             onClick={onPrintRoll}
             disabled={!hasSelection || pdfLoading}
-            className="rounded-[var(--radius-md)] h-12 px-4 text-[15px]"
+            className="flex-1 sm:flex-none rounded-[var(--radius-md)] h-12 px-4 text-[15px]"
           >
             <Printer className={cn('h-5 w-5 mr-1.5', pdfLoading && 'animate-pulse')} />
             QL-800
@@ -107,7 +107,7 @@ export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdf
             variant="outline"
             onClick={onDownloadPDF}
             disabled={!hasSelection || pdfLoading}
-            className="rounded-[var(--radius-md)] h-12 px-4 text-[15px]"
+            className="flex-1 sm:flex-none rounded-[var(--radius-md)] h-12 px-4 text-[15px]"
           >
             <Download className={cn('h-5 w-5 mr-1.5', pdfLoading && 'animate-pulse')} />
             PDF
