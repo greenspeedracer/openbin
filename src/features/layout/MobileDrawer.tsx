@@ -18,7 +18,7 @@ export function MobileDrawer({ open, onClose, children }: MobileDrawerProps) {
   const duration = '200ms';
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden">
+    <div className="fixed inset-0 z-[57] lg:hidden">
       {/* Backdrop */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop overlay dismisses drawer on click */}
       <div

@@ -54,6 +54,7 @@ function DialogContent({
   fullScreenMobile,
   centered,
   flush,
+  overlayClassName,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -62,6 +63,7 @@ function DialogContent({
   centered?: boolean;
   /** Skip the default padded scroll wrapper so the caller can own the flex layout (e.g. chat shell). */
   flush?: boolean;
+  overlayClassName?: string;
 }) {
   const { open, onOpenChange } = React.useContext(DialogContext);
   const contentRef = React.useRef<HTMLDivElement>(null);
@@ -84,6 +86,7 @@ function DialogContent({
           className={cn(
             'fixed inset-0 z-[60] flex justify-center',
             centered && !fullScreenMobile ? 'items-center' : 'items-end sm:items-center',
+            overlayClassName,
           )}
         >
           {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop overlay dismisses dialog on click */}

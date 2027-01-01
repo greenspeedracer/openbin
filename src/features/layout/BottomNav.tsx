@@ -56,7 +56,7 @@ export function BottomNav({ onNavigate, onScanClick, onMoreClick, onAskAi }: Bot
   return (
     <nav
       aria-label="Main navigation"
-      className={cn('fixed bottom-0 z-40 lg:hidden print-hide', collapsed ? 'right-0' : 'left-0 right-0')}
+      className={cn('fixed bottom-0 z-[55] lg:hidden print-hide', collapsed ? 'right-0' : 'left-0 right-0')}
       style={{ paddingBottom: 'var(--safe-bottom)' }}
     >
       {collapsed && (
