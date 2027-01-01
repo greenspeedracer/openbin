@@ -52,6 +52,7 @@ describe('PreviewPanel scaling', () => {
     pdfLoading: false,
     onDownloadPDF: vi.fn(),
     onPrintPDF: vi.fn(),
+    onPrintRoll: vi.fn(),
     labelSheetProps: { bins: [] as Bin[] } as React.ComponentProps<typeof import('../LabelSheet').LabelSheet>,
     printMode: 'labels' as const,
     itemSheetProps: { bins: [] as Bin[], areas: [], qrStyle: undefined } as unknown as React.ComponentProps<typeof import('../ItemSheet').ItemSheet>,

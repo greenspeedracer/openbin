@@ -36,7 +36,7 @@ export function PrintPage() {
     expandedBinCount,
     nameSheetProps,
     ui,
-    pdfLoading, handleDownloadPDF, handlePrintPDF,
+    pdfLoading, handleDownloadPDF, handlePrintPDF, handlePrintRoll,
     labelSheetProps,
   } = usePrintPageActions();
 
@@ -194,6 +194,7 @@ export function PrintPage() {
             pdfLoading={pdfLoading}
             onDownloadPDF={handleDownloadPDF}
             onPrintPDF={handlePrintPDF}
+            onPrintRoll={handlePrintRoll}
             labelSheetProps={labelSheetProps}
             printMode={printMode}
             itemSheetProps={itemSheetProps}

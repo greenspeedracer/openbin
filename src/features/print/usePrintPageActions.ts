@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useToast } from '@/components/ui/toast';
 import { useAreaList } from '@/features/areas/useAreas';
 import { useBinList } from '@/features/bins/useBins';
 import { useAuth } from '@/lib/auth';
@@ -54,6 +55,7 @@ export interface FormatState {
 }
 
 export function usePrintPageActions() {
+  const { showToast } = useToast();
   const { bins: allBins, isLoading: binsLoading } = useBinList(undefined, 'name');
   const { activeLocationId } = useAuth();
   const { areas } = useAreaList(activeLocationId);
@@ -253,6 +255,25 @@ export function usePrintPageActions() {
     }
   }
 
+  async function handlePrintRoll() {
+    if (pdfLoading || expandedBins.length === 0) return;
+    setPdfLoading(true);
+    let printed = 0;
+    try {
+      const { printRollLabel } = await import('./printRollLabels');
+      for (const bin of expandedBins) {
+        await printRollLabel(bin);
+        printed++;
+      }
+      showToast({ message: `Printed ${printed} ${printed === 1 ? 'label' : 'labels'}`, variant: 'success' });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'Print failed';
+      showToast({ message: `Printed ${printed} of ${expandedBins.length}: ${reason}`, variant: 'error' });
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
   async function handlePrintPDF() {
     if (pdfLoading || expandedBins.length === 0) return;
     setPdfLoading(true);
@@ -290,6 +311,7 @@ export function usePrintPageActions() {
     pdfLoading,
     handleDownloadPDF,
     handlePrintPDF,
+    handlePrintRoll,
     labelSheetProps,
   };
 }

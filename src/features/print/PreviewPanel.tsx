@@ -23,9 +23,10 @@ interface PreviewPanelProps {
   itemSheetProps: React.ComponentProps<typeof ItemSheet>;
   nameSheetProps: React.ComponentProps<typeof NameSheet>;
   onPrintPDF: () => void;
+  onPrintRoll: () => void;
 }
 
-export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdfLoading, onDownloadPDF, onPrintPDF, labelSheetProps, printMode, itemSheetProps, nameSheetProps }: PreviewPanelProps) {
+export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdfLoading, onDownloadPDF, onPrintPDF, onPrintRoll, labelSheetProps, printMode, itemSheetProps, nameSheetProps }: PreviewPanelProps) {
   const t = useTerminology();
   const hasSelection = selectedBins.length > 0;
   const noun = printMode === 'items' ? 'List' : printMode === 'names' ? 'Name' : 'Label';
@@ -90,6 +91,17 @@ export function PreviewPanel({ selectedBins, expandedBins, expandedBinCount, pdf
             ? `Print ${expandedBinCount} ${printLabel}${pageCountLabel}`
             : 'Print'}
         </Button>
+        {printMode === 'labels' && (
+          <Button
+            variant="outline"
+            onClick={onPrintRoll}
+            disabled={!hasSelection || pdfLoading}
+            className="rounded-[var(--radius-md)] h-12 px-4 text-[15px]"
+          >
+            <Printer className={cn('h-5 w-5 mr-1.5', pdfLoading && 'animate-pulse')} />
+            QL-800
+          </Button>
+        )}
         {(printMode === 'labels' || printMode === 'names') && (
           <Button
             variant="outline"

@@ -82,6 +82,7 @@ export const config = Object.freeze({
   port: parseInt(process.env.PORT || '1453', 10),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   corsOriginExplicit: !!process.env.CORS_ORIGIN,
+  labelPrintUrl: process.env.LABEL_PRINT_URL || null,
 
   // Auth
   adminPassword: resolveAdminPassword(),
