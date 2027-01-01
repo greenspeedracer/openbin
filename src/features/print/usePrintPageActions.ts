@@ -64,7 +64,7 @@ export function usePrintPageActions() {
   const [searchParams] = useSearchParams();
 
   const [binsExpanded, setBinsExpanded] = useState(false);
-  const [formatExpanded, setFormatExpanded] = useState(true);
+  const [formatExpanded, setFormatExpanded] = useState(false);
   const [optionsExpanded, setOptionsExpanded] = useState(false);
   const [qrStyleExpanded, setQrStyleExpanded] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
