@@ -53,16 +53,48 @@ export async function rawQrToDataURL(raw: Blob | ArrayBuffer | Buffer): Promise<
   });
 }
 
+const MODULE_PX = 24;
+
+export async function renderQrToDataURL(
+  qr: InstanceType<typeof import('qr-code-styling').default>,
+  size: number,
+  background: string,
+): Promise<string | null> {
+  const count = (qr as unknown as { _qr?: { getModuleCount(): number } })._qr?.getModuleCount();
+  if (count) qr.update({ width: count * MODULE_PX, height: count * MODULE_PX, margin: 0 });
+  const raw = await qr.getRawData('png');
+  if (!raw) return null;
+  const source = await rawQrToDataURL(raw);
+  if (!count) return source;
+  const image = new Image();
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = reject;
+    image.src = source;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, size, size);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(image, 1, 1, size - 2, size - 2);
+  return canvas.toDataURL('image/png');
+}
+
 const cache = makeLruCache();
 
 export async function generateQRDataURL(
   binId: string,
   size: number = 256,
   colors?: QRColorOptions,
+  errorCorrection: 'L' | 'M' | 'Q' | 'H' = 'L',
 ): Promise<string> {
   const dark = colors?.dark ?? '#000000';
   const light = colors?.light ?? '#ffffff';
-  const key = `${binId}:${size}:${dark}:${light}`;
+  const key = `${binId}:${size}:${dark}:${light}:${errorCorrection}`;
   const cached = cache.get(key);
   if (cached) return cached;
 
@@ -74,13 +106,13 @@ export async function generateQRDataURL(
     type: 'canvas',
     data: payload,
     margin: 1,
+    qrOptions: { errorCorrectionLevel: errorCorrection },
     dotsOptions: { type: 'square', color: dark },
     backgroundOptions: { color: light },
   });
 
-  const raw = await qr.getRawData('png');
-  if (!raw) throw new Error('Failed to generate QR code');
-  const dataUrl = await rawQrToDataURL(raw);
+  const dataUrl = await renderQrToDataURL(qr, size, light);
+  if (!dataUrl) throw new Error('Failed to generate QR code');
   cache.set(key, dataUrl);
   return dataUrl;
 }

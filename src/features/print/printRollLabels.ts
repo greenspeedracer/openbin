@@ -2,6 +2,7 @@ import { apiFetch } from '@/lib/api';
 import { generateQRDataURL } from '@/lib/qr';
 import type { Bin } from '@/types';
 import robotoCondensedBold from './fonts/RobotoCondensed-Bold.woff2?url';
+import type { QrStyleOptions } from './usePrintSettings';
 
 const SIZE = 696;
 const QR_SIZE = 447;
@@ -40,9 +41,9 @@ function drawFitted(ctx: CanvasRenderingContext2D, text: string, baseline: numbe
   ctx.fillText(text, SIZE / 2, baseline);
 }
 
-async function renderRollLabel(bin: Bin): Promise<string> {
+async function renderRollLabel(bin: Bin, errorCorrection: QrStyleOptions['errorCorrection']): Promise<string> {
   await loadFont();
-  const qr = await loadImage(await generateQRDataURL(bin.id, QR_SIZE));
+  const qr = await loadImage(await generateQRDataURL(bin.id, QR_SIZE, undefined, errorCorrection));
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
   canvas.height = SIZE;
@@ -59,7 +60,7 @@ async function renderRollLabel(bin: Bin): Promise<string> {
   return canvas.toDataURL('image/png');
 }
 
-export async function printRollLabel(bin: Bin): Promise<void> {
-  const image = await renderRollLabel(bin);
+export async function printRollLabel(bin: Bin, errorCorrection: QrStyleOptions['errorCorrection']): Promise<void> {
+  const image = await renderRollLabel(bin, errorCorrection);
   await apiFetch('/api/label-print', { method: 'POST', body: { image } });
 }

@@ -31,7 +31,7 @@ export const DEFAULT_QR_STYLE: QrStyleOptions = {
   gradientColor1: '#000000',
   gradientColor2: '#333333',
   gradientRotation: 0,
-  errorCorrection: 'Q',
+  errorCorrection: 'L',
 };
 
 export function isDefaultQrStyle(style?: QrStyleOptions): boolean {

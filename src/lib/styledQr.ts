@@ -1,6 +1,6 @@
 import type { QrStyleOptions } from '@/features/print/usePrintSettings';
 import { getBinQrPayload } from './constants';
-import { getQRCodeStyling, makeLruCache, type QRColorOptions, rawQrToDataURL } from './qr';
+import { getQRCodeStyling, makeLruCache, type QRColorOptions, renderQrToDataURL } from './qr';
 
 const cache = makeLruCache();
 
@@ -70,9 +70,8 @@ export async function generateStyledQRDataURL(
 
   const qr = new Ctor(options);
 
-  const raw = await qr.getRawData('png');
-  if (!raw) throw new Error('Failed to generate styled QR code');
-  const dataUrl = await rawQrToDataURL(raw);
+  const dataUrl = await renderQrToDataURL(qr, size, bgColor);
+  if (!dataUrl) throw new Error('Failed to generate styled QR code');
   cache.set(key, dataUrl);
   return dataUrl;
 }

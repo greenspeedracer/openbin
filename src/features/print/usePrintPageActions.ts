@@ -262,7 +262,7 @@ export function usePrintPageActions() {
     try {
       const { printRollLabel } = await import('./printRollLabels');
       for (const bin of expandedBins) {
-        await printRollLabel(bin);
+        await printRollLabel(bin, qrStyle.errorCorrection);
         printed++;
       }
       showToast({ message: `Printed ${printed} ${printed === 1 ? 'label' : 'labels'}`, variant: 'success' });
