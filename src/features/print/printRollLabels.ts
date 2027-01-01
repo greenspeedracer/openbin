@@ -1,21 +1,22 @@
 import { apiFetch } from '@/lib/api';
 import { generateQRDataURL } from '@/lib/qr';
 import type { Bin } from '@/types';
-import liberationMonoBold from './fonts/LiberationMono-Bold.ttf?url';
+import robotoCondensedBold from './fonts/RobotoCondensed-Bold.woff2?url';
 
 const SIZE = 696;
 const QR_SIZE = 447;
-const QR_TOP = 37;
-const NAME_BASELINE = 574;
-const CODE_BASELINE = 684;
-const FONT_SIZE = 74;
-const MAX_TEXT_WIDTH = 660;
-const FONT_FAMILY = 'OpenBinRollMono';
+const QR_TOP = 16;
+const NAME_BASELINE = 579;
+const CODE_BASELINE = 677;
+const NAME_FONT_SIZE = 123;
+const CODE_FONT_SIZE = 72;
+const MAX_TEXT_WIDTH = 676;
+const FONT_FAMILY = 'OpenBinRollCondensed';
 
 let fontPromise: Promise<void> | null = null;
 
 function loadFont(): Promise<void> {
-  fontPromise ??= new FontFace(FONT_FAMILY, `url(${liberationMonoBold})`).load().then((font) => {
+  fontPromise ??= new FontFace(FONT_FAMILY, `url(${robotoCondensedBold})`).load().then((font) => {
     document.fonts.add(font);
   });
   return fontPromise;
@@ -30,11 +31,11 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function drawFitted(ctx: CanvasRenderingContext2D, text: string, baseline: number): void {
-  ctx.font = `${FONT_SIZE}px ${FONT_FAMILY}`;
+function drawFitted(ctx: CanvasRenderingContext2D, text: string, baseline: number, size: number): void {
+  ctx.font = `${size}px ${FONT_FAMILY}`;
   const width = ctx.measureText(text).width;
   if (width > MAX_TEXT_WIDTH) {
-    ctx.font = `${(FONT_SIZE * MAX_TEXT_WIDTH) / width}px ${FONT_FAMILY}`;
+    ctx.font = `${(size * MAX_TEXT_WIDTH) / width}px ${FONT_FAMILY}`;
   }
   ctx.fillText(text, SIZE / 2, baseline);
 }
@@ -53,8 +54,8 @@ async function renderRollLabel(bin: Bin): Promise<string> {
   ctx.drawImage(qr, (SIZE - QR_SIZE) / 2, QR_TOP, QR_SIZE, QR_SIZE);
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'center';
-  drawFitted(ctx, [bin.area_name, bin.name].filter(Boolean).join(' '), NAME_BASELINE);
-  drawFitted(ctx, bin.short_code, CODE_BASELINE);
+  drawFitted(ctx, [bin.area_name, bin.name].filter(Boolean).join(' '), NAME_BASELINE, NAME_FONT_SIZE);
+  drawFitted(ctx, bin.short_code, CODE_BASELINE, CODE_FONT_SIZE);
   return canvas.toDataURL('image/png');
 }
 
