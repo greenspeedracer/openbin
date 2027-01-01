@@ -1,7 +1,18 @@
-import { LayoutDashboard, Menu, Package, ScanLine, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutDashboard, Menu, Package, ScanLine, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSlidingIndicator } from '@/lib/useSlidingIndicator';
 import { cn } from '@/lib/utils';
+
+const COLLAPSED_KEY = 'openbin-nav-collapsed';
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 interface BottomNavProps {
   onNavigate: (path: string) => void;
@@ -12,6 +23,22 @@ interface BottomNavProps {
 
 export function BottomNav({ onNavigate, onScanClick, onMoreClick, onAskAi }: BottomNavProps) {
   const { pathname } = useLocation();
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+
+  useEffect(() => {
+    if (!collapsed) return;
+    document.documentElement.dataset.navCollapsed = '';
+    return () => {
+      delete document.documentElement.dataset.navCollapsed;
+    };
+  }, [collapsed]);
+
+  function updateCollapsed(next: boolean) {
+    setCollapsed(next);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, next ? '1' : '0');
+    } catch {}
+  }
 
   const items = [
     { id: 'home', label: 'Home', icon: LayoutDashboard, action: () => onNavigate('/'), active: pathname === '/' },
@@ -29,12 +56,26 @@ export function BottomNav({ onNavigate, onScanClick, onMoreClick, onAskAi }: Bot
   return (
     <nav
       aria-label="Main navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden print-hide"
+      className={cn('fixed bottom-0 z-40 lg:hidden print-hide', collapsed ? 'right-0' : 'left-0 right-0')}
       style={{ paddingBottom: 'var(--safe-bottom)' }}
     >
+      {collapsed && (
+        <button
+          type="button"
+          aria-label="Show navigation"
+          onClick={() => updateCollapsed(false)}
+          className="mr-4 mb-2 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--bottom-bar-border)] text-[var(--text-secondary)] shadow-lg"
+          style={{ background: 'var(--bottom-bar-bg)' }}
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+      )}
       <div
         ref={containerRef}
-        className="relative mx-3 mb-1 flex items-center justify-around px-1.5 rounded-[var(--radius-xl)] border border-[var(--bottom-bar-border)]"
+        className={cn(
+          'relative mx-3 mb-1 items-center justify-around px-1.5 rounded-[var(--radius-xl)] border border-[var(--bottom-bar-border)]',
+          collapsed ? 'hidden' : 'flex',
+        )}
         style={{
           height: 'var(--bottom-bar-height)',
           background: 'var(--bottom-bar-bg)',
@@ -76,6 +117,14 @@ export function BottomNav({ onNavigate, onScanClick, onMoreClick, onAskAi }: Bot
             </span>
           </button>
         ))}
+        <button
+          type="button"
+          aria-label="Hide navigation"
+          onClick={() => updateCollapsed(true)}
+          className="relative z-10 flex h-full w-8 shrink-0 items-center justify-center text-[var(--text-tertiary)]"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
       </div>
     </nav>
   );
